@@ -1,5 +1,5 @@
 import { ChronosSettings } from "../utils/types";
-import moment from "moment/min/moment-with-locales";
+import moment from "moment/min/moment-with-locales.js";
 
 const chronosMomentInstance = (moment as any).clone?.() || moment;
 

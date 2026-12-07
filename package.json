@@ -53,9 +53,11 @@
   "bugs": {
     "url": "https://github.com/clairefro/chronos-timeline-md/issues"
   },
+  "dependencies": {
+    "moment": "^2.24.0"
+  },
   "devDependencies": {
     "@types/node": "^20.0.0",
-    "moment": "^2.24.0",
     "tsup": "^8.5.0",
     "typescript": "^5.0.0",
     "vis-timeline": "^8.5.6"

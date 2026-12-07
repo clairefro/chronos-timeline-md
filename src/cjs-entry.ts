@@ -1,4 +1,6 @@
 // CJS entry point - exports everything as named exports to avoid warning
+// Must stay the first import (see keepMomentLocale.ts)
+import { restoreMomentLocale } from "./core/keepMomentLocale";
 import { ChronosMdParser } from "./core/ChronosMdParser";
 import { DEFAULT_LOCALE } from "./utils/constants";
 import type {
@@ -13,6 +15,8 @@ import { attachVisTimelineStyles } from "./ui/visTimelineStyles";
 // Import version from package.json
 // @ts-ignore
 import pkg from "../package.json";
+
+restoreMomentLocale();
 
 function parseChronos(
   source: string,

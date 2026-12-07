@@ -1,6 +1,6 @@
 import { ChronosDataItem, Flags } from "../utils/types";
 import { TimelineOptionsComparisonFunction } from "vis-timeline";
-import moment from "moment/min/moment-with-locales";
+import moment from "moment/min/moment-with-locales.js";
 
 export const orderFunctionBuilder: (
   flags: Flags

@@ -40,7 +40,8 @@ export default defineConfig([
     sourcemap: true,
     splitting: false,
     treeshake: true,
-    noExternal: ["vis-timeline"],
+    // The global build runs without a bundler, so it carries its own moment
+    noExternal: ["vis-timeline", /^moment(\/|$)/],
     loader: { ".css": "text" },
     globalName: "ChronosTimeline",
     outDir: "dist",
