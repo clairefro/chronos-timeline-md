@@ -1,4 +1,6 @@
 // IIFE entry point - exports all necessary functions for sandbox usage
+// Must stay the first import (see keepMomentLocale.ts); index.ts restores
+import "./core/keepMomentLocale";
 import { ChronosTimeline } from "./core/ChronosTimeline";
 import { parseChronos, renderChronos, attachChronosStyles } from "./index";
 import * as ui from "./ui";
