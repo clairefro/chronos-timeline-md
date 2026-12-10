@@ -55,7 +55,7 @@ function _formatYearByLocale(date: Date, locale: string, showEra = false) {
     case "ko":
       return `${date.getUTCFullYear()}년`;
     case "ru":
-      return `${date.getUTCDate()} г.`;
+      return `${date.getUTCFullYear()} г.`;
     default:
       return `${date.getUTCFullYear()}`;
   }

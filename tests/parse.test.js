@@ -238,3 +238,9 @@ test("Parse — Period wiki links", async (t) => {
     assert.doesNotMatch(item.className, /is-link/);
   });
 });
+
+test("smartDateRange shows the year in Russian", () => {
+  const { smartDateRange } = pkg.utils;
+  assert.strictEqual(smartDateRange("1991", "2001", "ru"), "1991 г. - 2001 г.");
+  assert.strictEqual(smartDateRange("1991-03-02", "1991-03-05", "ru"), "2-5 март 1991 г.");
+});
