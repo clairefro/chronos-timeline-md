@@ -77,6 +77,11 @@ If not explicitly provided:
 
 **Hours** use 24-hr military time. So 3am is `03`, while 3pm is `15`
 
+Chronos uses UTC by default. With `> NOUTC` (or `useUtc: false` in the host),
+`[2026-06-05T09:30]` means 9:30 in the viewer's local time zone. This applies
+to events, points, periods, markers and `DEFAULTVIEW`. Each end of a range
+uses the local offset on that date, including daylight saving changes.
+
 **Examples**
 
 ```
