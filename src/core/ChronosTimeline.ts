@@ -9,7 +9,7 @@ import {
   ChronosDataItem,
   ChronosDataSetDataItem,
 } from "../utils/types";
-import { enDateStrToISO } from "../parser/enDateStrToISO";
+import { toCalendarISO } from "../parser/utcUtil";
 import { smartDateRange } from "../parser/smartDateRange";
 import { ChronosMdParser } from "./ChronosMdParser";
 import { resolveSettings, ChronosSettingOverrides } from "./resolveSettings";
@@ -455,8 +455,6 @@ export class ChronosTimeline {
       timeline = new Timeline(this.container, items, options);
       this.items = items;
     }
-
-    setTimeout(() => this._updateTooltipCustomMarkers(), MS_UNTIL_REFIT);
     return timeline;
   }
 
@@ -474,6 +472,7 @@ export class ChronosTimeline {
     });
     // Marker elements are rendered asynchronously; color them in DOM order.
     setTimeout(() => {
+      this._updateTooltipCustomMarkers(markers);
       const els =
         this.container.querySelectorAll<HTMLElement>(".vis-custom-time");
       markers.forEach((marker, i) => {
@@ -717,10 +716,14 @@ export class ChronosTimeline {
     host.addEventListener("mouseleave", clear);
   }
 
+  private _tooltipDate(value: Date | string) {
+    return toCalendarISO(new Date(value), this.resolvedSettings.useUtc);
+  }
+
   private _tooltipText(item: ChronosDataSetDataItem) {
     return `${item.content} (${smartDateRange(
-      new Date(item.start).toISOString(),
-      item.end ? new Date(item.end).toISOString() : null,
+      this._tooltipDate(item.start),
+      item.end ? this._tooltipDate(item.end) : null,
       this.settings.selectedLocale,
     )})${item.cDescription ? " \n " + item.cDescription : ""}`;
   }
@@ -775,16 +778,19 @@ export class ChronosTimeline {
     this.container.appendChild(refitButton);
   }
 
-  private _updateTooltipCustomMarkers() {
+  private _updateTooltipCustomMarkers(markers: Marker[]) {
     const customTimeMarkers =
       this.container.querySelectorAll(".vis-custom-time");
-    customTimeMarkers.forEach((m) => {
+    customTimeMarkers.forEach((m, index) => {
       const titleText = m.getAttribute("title");
       if (titleText) {
         let text = titleText;
-        if (this.settings.selectedLocale === "en") {
-          const enDateISO = enDateStrToISO(titleText);
-          text = smartDateRange(enDateISO, null, this.settings.selectedLocale);
+        if (this.settings.selectedLocale === "en" && markers[index]) {
+          text = smartDateRange(
+            this._tooltipDate(markers[index].start),
+            null,
+            this.settings.selectedLocale,
+          );
         } else {
           text = titleText.replace(", 0:00:00", "").replace(/^.*?:/, "").trim();
         }

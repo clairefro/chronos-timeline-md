@@ -9,7 +9,12 @@ import {
 } from "../utils/types";
 import { Color, Opacity } from "../utils/enums";
 import { DEFAULT_LOCALE } from "../utils/constants";
-import { toPaddedISOZ, toUTCDate, validateUTCDate } from "../parser/utcUtil";
+import {
+  toCalendarISO,
+  toPaddedISOZ,
+  toUTCDate,
+  validateUTCDate,
+} from "../parser/utcUtil";
 import { FLAGS_PREFIX } from "../flags";
 import {
   ChronosSettingOverrides,
@@ -87,6 +92,15 @@ export class ChronosMdParser {
     return { items, markers, groups, flags, overrides };
   }
 
+  private _parseDate(value: string) {
+    const date = toUTCDate(value);
+    if (this.settings.useUtc !== false || value.endsWith("Z")) return date;
+
+    // A complete ISO date-time without Z uses the system zone at that date.
+    // This also keeps the parser's handling of partial dates and year zero.
+    return new Date(date.toISOString().slice(0, -1));
+  }
+
   private _parseTimeItem(line: string, lineNumber: number) {
     const itemTypeP = `[-@=\\*]`;
     const dateP = `(-?\\d{1,}(-?(\\d{2})?-?(\\d{2})?T?(\\d{2})?:?(\\d{2})?:?(\\d{2})?)?)`;
@@ -134,7 +148,7 @@ export class ChronosMdParser {
         description,
       ] = match;
 
-      const now = new Date().toISOString().split("T")[0];
+      const today = toCalendarISO(new Date(), this.settings.useUtc).split("T")[0];
 
       const contentLink = content ? this._extractWikiLink(content) : null;
       const descriptionLink = description
@@ -143,13 +157,9 @@ export class ChronosMdParser {
       const link = contentLink || descriptionLink;
 
       return {
-        start: start ? toPaddedISOZ(start) : toPaddedISOZ(now),
+        start: start || today,
         separator,
-        end: separator
-          ? end
-            ? toPaddedISOZ(end)
-            : toPaddedISOZ(now)
-          : undefined,
+        end: separator ? end || today : undefined,
         color,
         groupName,
         content,
@@ -206,9 +216,8 @@ export class ChronosMdParser {
     }
     return {
       content: content || "",
-      start: toUTCDate(start),
-      end:
-        end && toUTCDate(start) !== toUTCDate(end) ? toUTCDate(end) : undefined,
+      start: this._parseDate(start),
+      end: end ? this._parseDate(end) : undefined,
       group: groupId,
       style: style.length ? style : undefined,
       className: classes,
@@ -324,7 +333,7 @@ export class ChronosMdParser {
       const [, start, color, content] = markerMatch;
 
       this.markers.push({
-        start: toUTCDate(start).toISOString(),
+        start: this._parseDate(start).toISOString(),
         content: content || "",
         color: color
           ? this._mapToThemeColor(color as Color, Opacity.Solid)
@@ -366,16 +375,11 @@ export class ChronosMdParser {
         }
 
         try {
-          this._validateDates(
-            toUTCDate(flagContent[0]).toISOString().split("T")[0],
-            toUTCDate(flagContent[1]).toISOString().split("T")[0],
-            "~",
-            lineNumber,
-          );
+          this._validateDates(flagContent[0], flagContent[1], "~", lineNumber);
 
           this.flags.defaultView = {
-            start: toUTCDate(flagContent[0]).toISOString(),
-            end: toUTCDate(flagContent[1]).toISOString(),
+            start: this._parseDate(flagContent[0]).toISOString(),
+            end: this._parseDate(flagContent[1]).toISOString(),
           };
         } catch (e: any) {
           this._addParserError(lineNumber, `${e.message}: ${line}`);
@@ -562,8 +566,8 @@ export class ChronosMdParser {
     lineNumber: number,
   ) {
     if (start && end) {
-      const startDate = toUTCDate(start);
-      const endDate = toUTCDate(end);
+      const startDate = this._parseDate(start);
+      const endDate = this._parseDate(end);
       if (startDate > endDate) {
         this._addParserError(
           lineNumber,
@@ -585,7 +589,7 @@ export class ChronosMdParser {
 
   private _validateDate(dateString: string, lineNumber: number): void {
     try {
-      validateUTCDate(dateString);
+      validateUTCDate(toPaddedISOZ(dateString));
     } catch (e: any) {
       this._addParserError(lineNumber, e.message);
     }

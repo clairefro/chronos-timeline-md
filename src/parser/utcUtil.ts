@@ -117,3 +117,18 @@ export function toUTCDate(partialIsoStr: string) {
 
 	return utcDate;
 }
+
+// smartDateRange and the parser's implicit "today" read calendar fields in UTC.
+// Copy the local fields, including years 1-99, without changing the input date.
+export function toCalendarISO(date: Date, useUtc = true): string {
+	if (useUtc) return date.toISOString();
+	const calendar = new Date(0);
+	calendar.setUTCFullYear(date.getFullYear(), date.getMonth(), date.getDate());
+	calendar.setUTCHours(
+		date.getHours(),
+		date.getMinutes(),
+		date.getSeconds(),
+		date.getMilliseconds(),
+	);
+	return calendar.toISOString();
+}

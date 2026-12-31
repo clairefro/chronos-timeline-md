@@ -5,5 +5,5 @@ const chronosMomentInstance = (moment as any).clone?.() || moment;
 
 export function chronosMoment(date: Date, settings: ChronosSettings) {
   const m = chronosMomentInstance(date).locale(settings.selectedLocale);
-  return settings.useUtc ? m.utc() : m;
+  return settings.useUtc === false ? m : m.utc();
 }
